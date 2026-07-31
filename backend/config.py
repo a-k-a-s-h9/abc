@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     
     # Retrieval Settings
     RETRIEVAL_TOP_K: int = 5
-    SIMILARITY_THRESHOLD: float = 0.5
+    SIMILARITY_THRESHOLD: float = 0.3  # Recalibrated for cosine similarity with MiniLM embeddings
     
     # API Settings
     API_HOST: str = "0.0.0.0"
@@ -80,7 +80,7 @@ class Settings(BaseSettings):
     
     # Responsible AI Settings
     REQUIRE_CITATIONS: bool = True
-    MIN_CONFIDENCE_SCORE: float = 0.6
+    MIN_CONFIDENCE_SCORE: float = 0.35  # Recalibrated for cosine similarity with MiniLM embeddings
     ENABLE_HUMAN_REVIEW: bool = True
     MAX_RESPONSE_CONFIDENCE: float = 0.95
     

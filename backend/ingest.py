@@ -36,7 +36,8 @@ class DocumentIngestionPipeline:
         # Initialize embeddings (local HuggingFace sentence-transformers model)
         logger.info(f"Loading local embeddings model: {settings.EMBEDDING_MODEL}")
         self.embeddings = HuggingFaceEmbeddings(
-            model_name=settings.EMBEDDING_MODEL
+            model_name=settings.EMBEDDING_MODEL,
+            encode_kwargs={"normalize_embeddings": True}
         )
         
         # Initialize vector store
@@ -50,7 +51,8 @@ class DocumentIngestionPipeline:
             self.vectorstore = Chroma(
                 collection_name=settings.VECTORSTORE_COLLECTION,
                 embedding_function=self.embeddings,
-                persist_directory=str(self.vectorstore_dir)
+                persist_directory=str(self.vectorstore_dir),
+                collection_metadata={"hnsw:space": "cosine"}
             )
             logger.info(f"Loaded existing vector store from {self.vectorstore_dir}")
         except Exception as e:
@@ -58,7 +60,8 @@ class DocumentIngestionPipeline:
             self.vectorstore = Chroma(
                 collection_name=settings.VECTORSTORE_COLLECTION,
                 embedding_function=self.embeddings,
-                persist_directory=str(self.vectorstore_dir)
+                persist_directory=str(self.vectorstore_dir),
+                collection_metadata={"hnsw:space": "cosine"}
             )
     
     def load_pdfs(self) -> List[Document]:
