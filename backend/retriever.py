@@ -3,12 +3,11 @@ Retriever module for querying the vector store and retrieving relevant documents
 """
 
 import logging
-import os
 from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass
 
 from langchain_community.vectorstores import Chroma
-from langchain_openai import AzureOpenAIEmbeddings
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain.schema import Document
 
 from config import settings
@@ -38,28 +37,10 @@ class PolicyRetriever:
         """Initialize the retriever"""
         self.vectorstore_dir = settings.VECTORSTORE_DIR
         
-        # Get Azure OpenAI credentials with fallback
-        azure_api_key = settings.get_azure_api_key
-        azure_endpoint = settings.get_azure_endpoint
-        
-        if not azure_api_key or not azure_endpoint:
-            raise ValueError(
-                "Azure OpenAI credentials not found. Please set AZURE_API_KEY "
-                "and AZURE_ENDPOINT in your .env file."
-            )
-        
-        # Set environment variables for library compatibility
-        os.environ["AZURE_OPENAI_API_KEY"] = azure_api_key
-        os.environ["AZURE_OPENAI_ENDPOINT"] = azure_endpoint
-        
-        # Initialize embeddings (Azure OpenAI)
-        logger.info(f"Initializing retriever with Azure OpenAI embeddings: {settings.AZURE_EMBEDDINGS_DEPLOYMENT}")
-        self.embeddings = AzureOpenAIEmbeddings(
-            azure_deployment=settings.AZURE_EMBEDDINGS_DEPLOYMENT,
-            model=settings.EMBEDDING_MODEL,
-            api_version=settings.AZURE_API_VERSION,
-            azure_endpoint=azure_endpoint,
-            api_key=azure_api_key
+        # Initialize embeddings (local HuggingFace sentence-transformers model)
+        logger.info(f"Initializing retriever with local embeddings model: {settings.EMBEDDING_MODEL}")
+        self.embeddings = HuggingFaceEmbeddings(
+            model_name=settings.EMBEDDING_MODEL
         )
         
         # Load vector store

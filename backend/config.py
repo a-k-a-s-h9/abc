@@ -56,9 +56,9 @@ class Settings(BaseSettings):
     VERTEX_LOCATION: str = "us-central1"
     VERTEX_MODEL: str = "gemini-pro"
     
-    # Embeddings Settings (using Azure OpenAI embeddings)
-    EMBEDDING_MODEL: str = "text-embedding-3-large"  # Display name, actual model from Azure deployment
-    EMBEDDING_DIMENSION: int = 1536  # Dimension for text-embedding-3-large
+    # Embeddings Settings (using local HuggingFace sentence-transformers, no API calls)
+    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    EMBEDDING_DIMENSION: int = 384  # Dimension for all-MiniLM-L6-v2
     
     # Vector Store Settings
     VECTORSTORE_TYPE: str = "chroma"

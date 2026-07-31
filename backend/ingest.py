@@ -4,7 +4,6 @@ Loads PDF documents, chunks them, and stores in vector database with metadata
 """
 
 import logging
-import os
 from pathlib import Path
 from typing import List, Optional
 import hashlib
@@ -12,7 +11,7 @@ import hashlib
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
-from langchain_openai import AzureOpenAIEmbeddings
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain.schema import Document
 
 from config import settings
@@ -34,27 +33,10 @@ class DocumentIngestionPipeline:
         # Create vectorstore directory if it doesn't exist
         self.vectorstore_dir.mkdir(parents=True, exist_ok=True)
         
-        # Set Azure OpenAI credentials in environment for library compatibility
-        azure_api_key = settings.get_azure_api_key
-        azure_endpoint = settings.get_azure_endpoint
-        
-        if not azure_api_key or not azure_endpoint:
-            raise ValueError(
-                "Azure OpenAI credentials not found. Please set AZURE_API_KEY "
-                "and AZURE_ENDPOINT in your .env file."
-            )
-        
-        os.environ["AZURE_OPENAI_API_KEY"] = azure_api_key
-        os.environ["AZURE_OPENAI_ENDPOINT"] = azure_endpoint
-        
-        # Initialize embeddings (Azure OpenAI)
-        logger.info(f"Loading Azure OpenAI embeddings: {settings.AZURE_EMBEDDINGS_DEPLOYMENT}")
-        self.embeddings = AzureOpenAIEmbeddings(
-            azure_deployment=settings.AZURE_EMBEDDINGS_DEPLOYMENT,
-            model=settings.EMBEDDING_MODEL,
-            api_version=settings.AZURE_API_VERSION,
-            azure_endpoint=azure_endpoint,
-            api_key=azure_api_key
+        # Initialize embeddings (local HuggingFace sentence-transformers model)
+        logger.info(f"Loading local embeddings model: {settings.EMBEDDING_MODEL}")
+        self.embeddings = HuggingFaceEmbeddings(
+            model_name=settings.EMBEDDING_MODEL
         )
         
         # Initialize vector store
